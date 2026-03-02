@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: get the user's profile
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+
+    function isTeacher() {
+      return isAuthenticated() && getUserData().role == 'teacher';
+    }
+
+    function isStudent() {
+      return isAuthenticated() && getUserData().role == 'student';
+    }
+
+    function belongsToInstitute(instituteId) {
+      return isAuthenticated() && getUserData().instituteId == instituteId;
+    }
+
+    // Institutes
+    match /institutes/{instituteId} {
+      allow read: if belongsToInstitute(instituteId);
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() && belongsToInstitute(instituteId);
+      allow delete: if false;
+    }
+
+    // Users
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == userId ||
+        belongsToInstitute(resource.data.instituteId)
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() && belongsToInstitute(resource.data.instituteId);
+      allow delete: if isAdmin() && belongsToInstitute(resource.data.instituteId);
+    }
+
+    // Classes
+    match /classes/{classId} {
+      allow read: if isAuthenticated() && belongsToInstitute(resource.data.instituteId);
+      allow create: if isAdmin() && belongsToInstitute(request.resource.data.instituteId);
+      allow update: if isAdmin() && belongsToInstitute(resource.data.instituteId);
+      allow delete: if isAdmin() && belongsToInstitute(resource.data.instituteId);
+    }
+
+    // Students
+    match /students/{studentId} {
+      allow read: if isAuthenticated() && belongsToInstitute(resource.data.instituteId);
+      allow create: if isAdmin() && belongsToInstitute(request.resource.data.instituteId);
+      allow update: if isAdmin() && belongsToInstitute(resource.data.instituteId);
+      allow delete: if isAdmin() && belongsToInstitute(resource.data.instituteId);
+    }
+
+    // Attendance
+    match /attendance/{attendanceId} {
+      allow read: if isAuthenticated() && belongsToInstitute(resource.data.instituteId);
+      allow create: if isAuthenticated() && (isAdmin() || isTeacher()) &&
+        belongsToInstitute(request.resource.data.instituteId);
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
