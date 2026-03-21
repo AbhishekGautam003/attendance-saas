@@ -12,6 +12,7 @@ import { getTodayString } from '../../utils/formatDate';
 const AdminDashboard: React.FC = () => {
   const { instituteId } = useAuth();
   const { status, daysLeft, isActive } = useSubscription();
+  // const isActive = true;
   const [stats, setStats] = useState({
     totalTeachers: 0,
     totalStudents: 0,
