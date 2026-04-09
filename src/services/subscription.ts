@@ -8,30 +8,8 @@ export interface SubscriptionCheck {
 }
 
 export const checkSubscription = async (instituteId: string): Promise<SubscriptionCheck> => {
-  const institute = await getInstitute(instituteId);
-  if (!institute) {
-    throw new Error('Institute not found');
-  }
-
-  const now = new Date();
-  const { subscriptionStatus, trialEndsAt } = institute;
-
-  if (subscriptionStatus === 'active') {
-    return { status: 'active', isActive: true };
-  }
-
-  if (subscriptionStatus === 'trial') {
-    const trialEnd = new Date(trialEndsAt);
-    if (now > trialEnd) {
-      // Trial has expired — update status in Firestore
-      await updateInstitute(instituteId, { subscriptionStatus: 'expired' });
-      return { status: 'expired', isActive: false };
-    }
-    const daysLeft = Math.ceil((trialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    return { status: 'trial', isActive: true, daysLeft };
-  }
-
-  return { status: 'expired', isActive: false };
+  // All institutes get 1-year free trial with no expiration
+  return { status: 'active', isActive: true };
 };
 
 // ---- Mock Stripe Integration ----

@@ -1,8 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { useSubscription } from '../../hooks/useSubscription';
-import { Badge } from '../ui/Badge';
 
 interface NavItem {
   to: string;
@@ -98,7 +96,6 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { role } = useAuth();
-  const { status, daysLeft } = useSubscription();
 
   const links = role === 'admin' ? adminLinks : role === 'teacher' ? teacherLinks : studentLinks;
 
@@ -145,21 +142,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           ))}
         </nav>
 
-        {/* Subscription status */}
-        {role === 'admin' && status && (
-          <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-gray-500">Subscription</span>
-              <Badge
-                variant={
-                  status === 'active' ? 'success' : status === 'trial' ? 'warning' : 'danger'
-                }
-              >
-                {status === 'trial' ? `Trial (${daysLeft}d left)` : status}
-              </Badge>
-            </div>
-          </div>
-        )}
+
       </aside>
     </>
   );

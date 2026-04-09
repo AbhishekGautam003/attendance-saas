@@ -3,7 +3,6 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import { StatCard } from '../../components/ui/Card';
 import { Loader } from '../../components/ui/Loader';
 import { useAuth } from '../../hooks/useAuth';
-import { useSubscription } from '../../hooks/useSubscription';
 import { getUsersByInstitute } from '../../services/users';
 import { getStudentsByInstitute } from '../../services/students';
 import { getTodayAttendance } from '../../services/attendance';
@@ -11,8 +10,6 @@ import { getTodayString } from '../../utils/formatDate';
 
 const AdminDashboard: React.FC = () => {
   const { instituteId } = useAuth();
-  const { status, daysLeft, isActive } = useSubscription();
-  // const isActive = true;
   const [stats, setStats] = useState({
     totalTeachers: 0,
     totalStudents: 0,
@@ -62,18 +59,6 @@ const AdminDashboard: React.FC = () => {
 
   return (
     <DashboardLayout title="Dashboard">
-      {/* Subscription banner */}
-      {!isActive && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
-          Your subscription has expired. Please upgrade to continue using all features.
-        </div>
-      )}
-      {status === 'trial' && (
-        <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-3 rounded-lg mb-6">
-          You're on a free trial — <strong>{daysLeft} days</strong> remaining.
-        </div>
-      )}
-
       {/* Stats grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <StatCard
